@@ -105,7 +105,8 @@ public class SettingsActivity extends Activity {
 
         // ---------- ajuda ----------
         secao("como usar");
-        paragrafo("• Deslize para cima: todos os apps\n"
+        paragrafo("• Botão apps: todos os apps\n"
+                + "• Segure o botão apps: esta tela\n"
                 + "• Deslize para baixo: notificações\n"
                 + "• Toque na hora: alarmes\n"
                 + "• Segure num app: colorido, tela inicial, esconder\n"

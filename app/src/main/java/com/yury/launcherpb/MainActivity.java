@@ -70,6 +70,10 @@ public class MainActivity extends Activity {
         borda.setCornerRadius(Ui.dp(this, 100));
         botaoApps.setBackground(borda);
         botaoApps.setOnClickListener(v -> abrirTodosApps());
+        botaoApps.setOnLongClickListener(v -> {
+            startActivity(new Intent(this, SettingsActivity.class));
+            return true;
+        });
         LinearLayout.LayoutParams lpBotao = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lpBotao.gravity = Gravity.CENTER_HORIZONTAL;
@@ -90,8 +94,8 @@ public class MainActivity extends Activity {
                 if (Math.abs(dy) < Ui.dp(MainActivity.this, 80) || Math.abs(vy) < Math.abs(vx)) {
                     return false;
                 }
-                if (dy < 0) abrirTodosApps();
-                else abrirNotificacoes();
+                if (dy < 0) return false; // deslizar pra cima não faz nada
+                abrirNotificacoes();
                 return true;
             }
         });
