@@ -2,12 +2,15 @@ package com.yury.launcherpb;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.AlarmClock;
 import android.view.GestureDetector;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.LinearLayout;
 import android.widget.TextClock;
 import android.widget.TextView;
@@ -19,7 +22,6 @@ import java.util.List;
 public class MainActivity extends Activity {
 
     private LinearLayout listaFavoritos;
-    private TextView aviso;
     private GestureDetector gestos;
 
     @Override
@@ -58,15 +60,21 @@ public class MainActivity extends Activity {
         View espaco2 = new View(this);
         raiz.addView(espaco2, new LinearLayout.LayoutParams(1, 0, 0.6f));
 
-        aviso = Ui.texto(this, "", 13, Ui.CINZA);
-        aviso.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        aviso.setPadding(0, 0, 0, Ui.dp(this, 12));
-        raiz.addView(aviso);
-
-        TextView dica = Ui.texto(this, "deslize para cima: todos os apps", 12, Ui.CINZA_ESCURO);
-        dica.setGravity(Gravity.CENTER_HORIZONTAL);
-        raiz.addView(dica, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        // botão central: todos os apps
+        TextView botaoApps = Ui.texto(this, "apps", 16, Ui.BRANCO);
+        botaoApps.setGravity(Gravity.CENTER);
+        int ph = Ui.dp(this, 36), pv = Ui.dp(this, 12);
+        botaoApps.setPadding(ph, pv, ph, pv);
+        android.graphics.drawable.GradientDrawable borda = new android.graphics.drawable.GradientDrawable();
+        borda.setStroke(Ui.dp(this, 1), Ui.CINZA);
+        borda.setCornerRadius(Ui.dp(this, 100));
+        botaoApps.setBackground(borda);
+        botaoApps.setOnClickListener(v -> abrirTodosApps());
+        LinearLayout.LayoutParams lpBotao = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lpBotao.gravity = Gravity.CENTER_HORIZONTAL;
+        lpBotao.bottomMargin = Ui.dp(this, 12);
+        raiz.addView(botaoApps, lpBotao);
 
         // segurar num espaço vazio = configurações
         raiz.setOnLongClickListener(v -> {
@@ -111,7 +119,7 @@ public class MainActivity extends Activity {
             Gray.definir(this, true);
         }
         montarFavoritos();
-        atualizarAviso();
+        esconderBarra();
     }
 
     private void montarFavoritos() {
@@ -139,15 +147,24 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void atualizarAviso() {
-        if (!Prefs.corPorAppLigada(this)) {
-            aviso.setText("");
-        } else if (!Gray.temPermissao(this) || !Gray.servicoAtivo(this)) {
-            aviso.setText("⚙  toque aqui para terminar de configurar a cor");
+    /** Esconde a barra de notificações na tela inicial (deslize de cima para ver). */
+    private void esconderBarra() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.statusBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
         } else {
-            aviso.setText("");
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
-        aviso.setVisibility(aviso.getText().length() == 0 ? View.GONE : View.VISIBLE);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean foco) {
+        super.onWindowFocusChanged(foco);
+        if (foco) esconderBarra();
     }
 
     private void abrirTodosApps() {
