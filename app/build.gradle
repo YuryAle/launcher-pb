@@ -10,8 +10,9 @@ android {
         applicationId 'com.yury.launcherpb'
         minSdk 26
         targetSdk 34
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
-        versionName "1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+        def numero = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionCode = numero
+        versionName = "1." + numero
     }
 
     // Chave fixa: assim cada nova versão instala por cima da anterior
