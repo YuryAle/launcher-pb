@@ -24,7 +24,13 @@ jobs:
           gradle-version: 8.9
 
       - name: Compilar
-        run: gradle assembleRelease --no-daemon
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log || {
+            grep -v "^\s*at " build.log | grep -A 25 -E "What went wrong|error:|ERROR" | head -60 | tr '\n' '|' | sed 's/^/::error::/'
+            echo
+            exit 1
+          }
 
       - name: Renomear APK
         run: cp app/build/outputs/apk/release/app-release.apk LauncherPB.apk
