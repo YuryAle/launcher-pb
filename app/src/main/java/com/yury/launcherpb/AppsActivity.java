@@ -1,6 +1,7 @@
 package com.yury.launcherpb;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
@@ -14,6 +15,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,11 +29,15 @@ public class AppsActivity extends Activity {
     private Set<String> coloridos;
     private EditText busca;
     private Adaptador adaptador;
+    private boolean modoOutros;
+    private TextView rodape;
+    private static final int PEDIDO_OUTROS = 1;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         int m = Ui.dp(this, 28);
+        modoOutros = getIntent().getBooleanExtra("outros", false);
 
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
@@ -40,7 +46,7 @@ public class AppsActivity extends Activity {
         raiz.setFocusableInTouchMode(true);
 
         busca = new EditText(this);
-        busca.setHint("buscar");
+        busca.setHint(modoOutros ? "outros apps" : "buscar");
         busca.setHintTextColor(Ui.CINZA_ESCURO);
         busca.setTextColor(Ui.BRANCO);
         busca.setTextSize(22);
@@ -60,13 +66,22 @@ public class AppsActivity extends Activity {
         lista.setVerticalScrollBarEnabled(false);
         lista.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 24));
         lista.setClipToPadding(false);
+        // no fim da lista principal: entrada para "outros apps"
+        rodape = Ui.texto(this, "", 17, Ui.CINZA);
+        rodape.setPadding(0, Ui.dp(this, 24), 0, Ui.dp(this, 12));
+        if (!modoOutros) lista.addFooterView(rodape, null, true);
+
         adaptador = new Adaptador();
         lista.setAdapter(adaptador);
         raiz.addView(lista, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        lista.setOnItemClickListener((p, v, pos, id) -> abrir(visiveis.get(pos)));
+        lista.setOnItemClickListener((p, v, pos, id) -> {
+            if (pos < visiveis.size()) abrir(visiveis.get(pos));
+            else abrirOutros();
+        });
         lista.setOnItemLongClickListener((p, v, pos, id) -> {
+            if (pos >= visiveis.size()) return false;
             Apps.App app = visiveis.get(pos);
             Ui.menuDoApp(this, app.pkg, app.nome, this::recarregar);
             return true;
@@ -97,9 +112,12 @@ public class AppsActivity extends Activity {
         busca.clearFocus();
     }
 
+    private Set<String> outros;
+
     private void recarregar() {
         todos.clear();
         Set<String> ocultos = Prefs.conjunto(this, Prefs.OCULTOS);
+        outros = Prefs.conjunto(this, Prefs.OUTROS);
         for (Apps.App a : Apps.todos(this)) {
             if (!ocultos.contains(a.pkg)) todos.add(a);
         }
@@ -110,14 +128,47 @@ public class AppsActivity extends Activity {
     private void filtrar() {
         String q = Apps.normalizar(busca.getText().toString().trim());
         visiveis.clear();
+        int qtdOutros = 0;
         for (Apps.App a : todos) {
-            if (q.isEmpty() || a.busca.contains(q)) visiveis.add(a);
+            boolean ehOutro = outros.contains(a.pkg);
+            if (ehOutro) qtdOutros++;
+            if (!q.isEmpty()) {
+                // buscando: procura em tudo
+                if (a.busca.contains(q)) visiveis.add(a);
+            } else if (ehOutro == modoOutros) {
+                visiveis.add(a);
+            }
+        }
+        if (!modoOutros) {
+            boolean mostrar = q.isEmpty() && qtdOutros > 0;
+            rodape.setText(mostrar ? "outros apps (" + qtdOutros + ")  ›" : "");
+            rodape.setVisibility(mostrar ? View.VISIBLE : View.GONE);
+        }
+        if (modoOutros && visiveis.isEmpty() && q.isEmpty()) {
+            Toast.makeText(this, "Nenhum app aqui. Segure num app da lista e escolha "
+                    + "\"Mover para outros apps\".", Toast.LENGTH_LONG).show();
         }
         adaptador.notifyDataSetChanged();
     }
 
+    private void abrirOutros() {
+        Intent i = new Intent(this, AppsActivity.class).putExtra("outros", true);
+        startActivityForResult(i, PEDIDO_OUTROS);
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+    }
+
+    @Override
+    protected void onActivityResult(int pedido, int resultado, Intent dados) {
+        super.onActivityResult(pedido, resultado, dados);
+        // abriu um app lá dentro: fecha esta lista também
+        if (pedido == PEDIDO_OUTROS && resultado == RESULT_OK) finish();
+    }
+
     private void abrir(Apps.App app) {
-        if (Apps.abrir(this, app.pkg)) finish();
+        if (Apps.abrir(this, app.pkg)) {
+            setResult(RESULT_OK);
+            finish();
+        }
     }
 
     @Override

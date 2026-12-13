@@ -109,7 +109,8 @@ public class SettingsActivity extends Activity {
                 + "• Segure o botão apps: esta tela\n"
                 + "• Deslize para baixo: notificações\n"
                 + "• Toque na hora: alarmes\n"
-                + "• Segure num app: colorido, tela inicial, esconder\n"
+                + "• Segure num app: colorido, tela inicial, outros apps, esconder\n"
+                + "• Apps pouco usados: mova para \"outros apps\", no fim da lista\n"
                 + "• Segure num espaço vazio: esta tela\n"
                 + "• No máximo " + Prefs.MAX_FAVORITOS + " apps na tela inicial, de propósito");
     }

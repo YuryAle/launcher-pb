@@ -17,6 +17,7 @@ import java.util.Set;
 final class Prefs {
     static final String COLORIDOS = "coloridos";
     static final String OCULTOS = "ocultos";
+    static final String OUTROS = "outros";
     static final int MAX_FAVORITOS = 8;
 
     private Prefs() {}

@@ -66,6 +66,10 @@ final class Ui {
             acoes.add(() -> Prefs.subirFavorito(a, pkg));
         }
 
+        boolean outro = Prefs.contem(a, Prefs.OUTROS, pkg);
+        itens.add(outro ? "Mover para a lista principal" : "Mover para outros apps");
+        acoes.add(() -> Prefs.alternar(a, Prefs.OUTROS, pkg));
+
         itens.add(oculto ? "Mostrar na lista de apps" : "Esconder da lista de apps");
         acoes.add(() -> Prefs.alternar(a, Prefs.OCULTOS, pkg));
 
