@@ -36,6 +36,8 @@ public class AppsActivity extends Activity {
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
         raiz.setPadding(m, Ui.dp(this, 40), m, 0);
+        // o foco fica na tela, não na busca: o teclado só abre se você tocar em "buscar"
+        raiz.setFocusableInTouchMode(true);
 
         busca = new EditText(this);
         busca.setHint("buscar");
@@ -92,7 +94,7 @@ public class AppsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         recarregar();
-        busca.requestFocus();
+        busca.clearFocus();
     }
 
     private void recarregar() {
