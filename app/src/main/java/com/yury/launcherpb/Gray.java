@@ -32,6 +32,24 @@ final class Gray {
         return false;
     }
 
+    /**
+     * Com a permissão especial, o próprio app liga o serviço de acessibilidade,
+     * sem passar pela tela de "configuração restrita".
+     */
+    static boolean ativarServicoSozinho(Context c) {
+        if (!temPermissao(c) || servicoAtivo(c)) return servicoAtivo(c);
+        try {
+            ContentResolver r = c.getContentResolver();
+            String meu = new ComponentName(c, ColorService.class).flattenToString();
+            String atual = Settings.Secure.getString(r, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            String novo = (atual == null || atual.isEmpty()) ? meu : atual + ":" + meu;
+            Settings.Secure.putString(r, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, novo);
+            Settings.Secure.putInt(r, Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+        } catch (Exception ignored) {
+        }
+        return servicoAtivo(c);
+    }
+
     /** cinza = true deixa a tela em preto e branco; false volta às cores. */
     static void definir(Context c, boolean cinza) {
         if (!temPermissao(c)) return;

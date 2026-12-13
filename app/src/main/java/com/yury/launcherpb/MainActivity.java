@@ -106,7 +106,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (Prefs.corPorAppLigada(this)) Gray.definir(this, true);
+        if (Prefs.corPorAppLigada(this)) {
+            Gray.ativarServicoSozinho(this);
+            Gray.definir(this, true);
+        }
         montarFavoritos();
         atualizarAviso();
     }

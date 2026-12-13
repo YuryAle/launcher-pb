@@ -65,6 +65,7 @@ public class SettingsActivity extends Activity {
                 + "(segure o dedo no app → \"Abrir colorido\"). Eles aparecem com ◐ na lista.");
 
         boolean perm = Gray.temPermissao(this);
+        if (perm && Prefs.corPorAppLigada(this)) Gray.ativarServicoSozinho(this);
         boolean serv = Gray.servicoAtivo(this);
         status("1. Permissão especial", perm);
         if (!perm) {
@@ -82,8 +83,10 @@ public class SettingsActivity extends Activity {
         }
 
         status("2. Serviço de acessibilidade", serv);
-        if (!serv) {
-            paragrafo("Em Acessibilidade > Apps instalados, ative \"Launcher PB – cor por app\". "
+        if (!serv && !perm) {
+            paragrafo("Libere a permissão do passo 1 que este serviço liga sozinho. Ou, se preferir, "
+                    + "ative à mão:\n\n"
+                    + "Em Acessibilidade > Apps instalados, ative \"Launcher PB – cor por app\". "
                     + "Ele só vê o nome do app aberto, não lê a tela.\n\n"
                     + "Se aparecer \"configuração restrita\": abra Informações do app, toque nos "
                     + "⋮ no canto e escolha \"Permitir configurações restritas\". Depois tente de novo.");
